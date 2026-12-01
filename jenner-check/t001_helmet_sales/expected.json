@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-01T17:41:52.285517Z",
+  "_captured_run_id": "r_bc6cd21e0f214bc28363ede389b36656",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.PRODUCT_CLEAN has 9 observations and 5 variables.",
+    "NOTE: The data set WORK.SALESANALYSIS has 7 observations and 8 variables.",
+    "NOTE: Table WORK.TOTAL_SALES created, with 1 rows and 2 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "The variable and in the DROP, KEEP, or RENAME list has never been referenced."
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+                                                   The Jenner System               17:41 Tuesday, December 1, 2026     1
+
+               Obs    productid    name                       productnumber    color           listprice
+
+                1        707       Sport-100 Helmet, Red       HL-U509-R       Red                $34.99
+                2        708       Sport-100 Helmet, Black     HL-U509         Black              $34.99
+                3        711       Sport-100 Helmet, Blue      HL-U509-B       Blue               $34.99
+                4        712       AWC Logo Cap                CA-1098         Multi               $8.99
+                5        954       Touring-1000 Yellow, 46     BK-T79Y-46      Yellow          $2,384.07
+                6        955       Touring-1000 Yellow, 50     BK-T79Y-50      Yellow          $2,384.07
+                7        956       Touring-1000 Yellow, 54     BK-T79Y-54      Yellow          $2,384.07
+                8        957       Touring-1000 Yellow, 60     BK-T79Y-60      Yellow          $2,384.07
+                9        870       Water Bottle - 30 oz.       WB-H098         NA                  $4.99
+
+                                                   The Jenner System               17:41 Tuesday, December 1, 2026     2
+
+                                              redhelmet_    redhelmet_    Product
+                                       Obs       2013          2014         ID
+
+                                        1          2             1          707
+
+                                                   The Jenner System               17:41 Tuesday, December 1, 2026     3
+
+                                              multicolor_    multicolor_
+                                                helmet_        helmet_
+                                       Obs        2013           2014       color
+
+                                        1          4              1         Multi
+
