@@ -1,0 +1,255 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the author's mylib4 library: a few rows shaped like the AdventureWorks product and salesorderdetail tables */
+4
+5          data mylib4.product;
+6            length productid $4 name $30 productnumber $12 color $10 listprice $12;
+7            infile datalines dsd dlm='|';
+8            input productid $ name $ productnumber $ color $ listprice $;
+9            datalines;
+19         ;
+20         run;
+NOTE: DATA MYLIB4.PRODUCT
+
+NOTE: a library was created by implicit reference at ./mylib4.
+NOTE: Processing inline DATALINES (9 lines)
+
+NOTE: The data set MYLIB4.PRODUCT has 9 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+21
+22         data mylib4.salesorderdetail;
+23           length SalesOrderID 8 SalesOrderDetailID 8 OrderQty $4 ProductID $4 UnitPrice $12 LineTotal $12 ModifiedDate $10;
+24           input SalesOrderID SalesOrderDetailID OrderQty $ ProductID $ UnitPrice $ LineTotal $ ModifiedDate $;
+25           datalines;
+36         ;
+37         run;
+NOTE: DATA MYLIB4.SALESORDERDETAIL
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set MYLIB4.SALESORDERDETAIL has 10 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38
+39         data product_clean;
+40         set mylib4.product(keep=productid name productnumber color listprice);
+41         if color="  " then color="NA";
+42         format listprice1 dollar15.2;
+43         listprice1=input(listprice, dollar15.2);
+44         drop listprice;
+45         rename listprice1=listprice;
+46         run;
+NOTE: DATA WORK.PRODUCT_CLEAN
+
+
+NOTE: There were 9 observations read from the data set MYLIB4.PRODUCT.
+NOTE: The data set WORK.PRODUCT_CLEAN has 9 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+47
+48         proc print data=product_clean(obs=10);
+49         run;
+NOTE: PROC PRINT data=WORK.PRODUCT_CLEAN
+
+NOTE: PROC PRINT completed: 9 observations printed, 5 variables
+
+NOTE: There were 9 observations read from the data set WORK.PRODUCT_CLEAN.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+50
+51
+52
+53
+54         data salesorderdetail_clean_temp;
+55         set mylib4.salesorderdetail(keep=SalesOrderID SalesOrderDetailID OrderQty ProductID UnitPrice LineTotal  ModifiedDate);
+56         format unitprice1 linetotal1 dollar15.2 orderqty1 15.0 modifieddate1 mmddyy10.;
+57         unitprice1=input(unitprice, dollar15.2);
+58         linetotal1=input(linetotal, dollar15.2);
+59         orderqty1=input(orderqty, 15.0);
+60         modifieddate1=input(ModifiedDate,yymmdd10.);
+61         drop unitprice linetotal orderqty modifieddate;
+62         rename unitprice1=unitprice linetotal1=linetotal orderqty1=orderqty modifieddate1=modifieddate;
+63         run;
+NOTE: DATA WORK.SALESORDERDETAIL_CLEAN_TEMP
+
+
+NOTE: There were 10 observations read from the data set MYLIB4.SALESORDERDETAIL.
+NOTE: The data set WORK.SALESORDERDETAIL_CLEAN_TEMP has 10 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+64
+65         data salesorderdetail_clean;
+66         set salesorderdetail_clean_temp;
+67         where (year(modifieddate)=2013) or (year(modifieddate)=2014);
+68         run;
+NOTE: DATA WORK.SALESORDERDETAIL_CLEAN
+
+
+NOTE: There were 9 observations read from the data set WORK.SALESORDERDETAIL_CLEAN_TEMP.
+      WHERE YEAR(modifieddate) in (2013, 2014);
+NOTE: The data set WORK.SALESORDERDETAIL_CLEAN has 9 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         proc sort data=product_clean out=product_clean_sort;
+71         by productid;
+72         run;
+NOTE: PROC SORT data=WORK.PRODUCT_CLEAN
+
+NOTE: There were 9 observations read from the data set WORK.PRODUCT_CLEAN.
+NOTE: The data set WORK.PRODUCT_CLEAN_SORT has 9 observations and 5 variables.
+NOTE: PROC SORT statement used.
+73         proc sort data=salesorderdetail_clean out=salesoderdetail_clean_sort;
+74         by productid;
+75         run;
+NOTE: PROC SORT data=WORK.SALESORDERDETAIL_CLEAN
+
+NOTE: There were 9 observations read from the data set WORK.SALESORDERDETAIL_CLEAN.
+NOTE: The data set WORK.SALESODERDETAIL_CLEAN_SORT has 9 observations and 7 variables.
+NOTE: PROC SORT statement used.
+76
+77         data salesdetails;
+78         merge  salesoderdetail_clean_sort(in=in_salesorderdetail)
+79                 product_clean_sort(in=in_product);
+80         by productid;
+81         if in_salesorderdetail and in_product;
+82         drop SalesOrderID SalesOrderDetailID ProductNumber and ListPrice ;
+83         run;
+NOTE: DATA WORK.SALESDETAILS
+
+WARNING: The variable and in the DROP, KEEP, or RENAME list has never been referenced.
+
+NOTE: There were 9 observations read from the data set WORK.SALESODERDETAIL_CLEAN_SORT.
+NOTE: There were 9 observations read from the data set WORK.PRODUCT_CLEAN_SORT.
+NOTE: The data set WORK.SALESDETAILS has 9 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+84
+85         data salesanalysis;
+86         set salesdetails;
+87         by productid;
+88         if first.productid then subtotal=0;
+89         subtotal + linetotal;
+90         if last.productid;
+91         format subtotal dollar10.2;
+92         run;
+NOTE: DATA WORK.SALESANALYSIS
+
+
+NOTE: There were 9 observations read from the data set WORK.SALESDETAILS.
+NOTE: The data set WORK.SALESANALYSIS has 7 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         proc sql ;
+95          create table red_helmet_sales as
+96         	select
+97         	sum(case when (productid='707' and year(modifieddate)=2013)then orderqty else . end)as redhelmet_2013,
+98         	sum(case when(productid='707'and year(modifieddate)=2014)then orderqty else . end)as redhelmet_2014,
+99         	productid from salesdetails
+100        	where productid='707'
+101        	group by productid;
+102        	quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.RED_HELMET_SALES created, with 1 rows and 3 columns.
+NOTE: PROC SQL statement used.
+103
+104        	proc print data= red_helmet_sales;
+105
+106        proc sql;
+NOTE: PROC PRINT data=WORK.RED_HELMET_SALES
+
+NOTE: PROC PRINT completed: 1 observations printed, 3 variables
+
+NOTE: There were 1 observations read from the data set WORK.RED_HELMET_SALES.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+107        create table multicolor_helmet_sales as
+108        select
+109        sum(case when(color='Multi' and year(modifieddate)=2013)then orderqty else . end)as multicolor_helmet_2013,
+110        sum(case when(color='Multi' and year(modifieddate)=2014)then orderqty else . end)as multicolor_helmet_2014,
+111        color
+112        from salesdetails
+113        where color='Multi'
+114        group by color;
+115        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MULTICOLOR_HELMET_SALES created, with 1 rows and 3 columns.
+NOTE: PROC SQL statement used.
+116
+117        proc print data=multicolor_helmet_sales;
+118
+119        proc sql;
+NOTE: PROC PRINT data=WORK.MULTICOLOR_HELMET_SALES
+
+NOTE: PROC PRINT completed: 1 observations printed, 3 variables
+
+NOTE: There were 1 observations read from the data set WORK.MULTICOLOR_HELMET_SALES.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+120        create table total_helmet_sales as
+121        select
+122        sum(case when (year(modifieddate)=2013)then linetotal else . end)as total_helmet_sales_2013,
+123        sum(case when(year(modifieddate)=2014)then linetotal else . end)as total_helmet_sales_2014
+124        from salesdetails
+125        where name like '%Helmet%';
+126        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_HELMET_SALES created, with 1 rows and 2 columns.
+NOTE: PROC SQL statement used.
+127
+128        proc sql;
+129        create table yellow_touring_1000 as
+130        select
+131        sum(case when(productid > '953' and productid < '958' and year(modifieddate)=2013) then orderqty else . end)
+132        as totalsales_yellow_2013,
+133        sum(case when(productid > '953' and productid < '958' and year(modifieddate)=2014) then orderqty else . end)
+134        as totalsales_yellow_2014,
+135        productid
+136        from salesdetails
+137        where (productid > '953' and productid < '958')
+138        group by productid;
+139        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.YELLOW_TOURING_1000 created, with 3 rows and 3 columns.
+NOTE: PROC SQL statement used.
+140
+141        proc sql;
+142        create table total_sales as
+143        select
+144        sum( case when (year(modifieddate)=2013) then linetotal else . end)as total_sales_2013,
+145        sum( case when(year(modifieddate)=2014) then linetotal else . end)as total_sales_2014
+146        from salesdetails;
+147        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_SALES created, with 1 rows and 2 columns.
+NOTE: PROC SQL statement used.
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
